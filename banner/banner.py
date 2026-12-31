@@ -13,9 +13,9 @@ from character import CHARACTER, PLACE, STYLE
 
 LOGIN = "kankunnawat"
 OUT = pathlib.Path(__file__).parent.parent
-W, H, PITCH, CELL, LEFT, BASE = 846, 300, 15, 12, 27, 276
+W, H, PITCH, CELL, LEFT, BASE = 860, 320, 15, 12, 27, 296
 HOP, REST, ARC = 1.0, 12, 30  # seconds per hop, seconds stood at today, hop height
-MAX_LIFT = 56
+MAX_LIFT = 40  # he clears the title even when he hops from the highest point
 THEMES = {
     "dark": dict(ramp=["#161b22", "#0e4429", "#006d32", "#26a641", "#39d353"],
                  ink="#f0f6fc", sub="#9198a1", outline="#f0f6fc"),
@@ -42,7 +42,7 @@ def fetch_calendar():
 cal = fetch_calendar()
 weeks = [w["contributionDays"] for w in cal["weeks"]]
 active = sorted(d["contributionCount"] for w in weeks for d in w if d["contributionCount"])
-cuts = [active[int(len(active) * q)] for q in (0.25, 0.5, 0.75)]
+cuts = [active[int(len(active) * q)] for q in (0.25, 0.5, 0.75)] if active else []
 
 
 def level(n):
@@ -55,7 +55,7 @@ smooth = []
 for i in range(len(totals)):
     near = totals[max(0, i - 2): i + 3]
     smooth.append(sum(near) / len(near))
-lift = [MAX_LIFT * s / max(smooth) for s in smooth]
+lift = [MAX_LIFT * s / (max(smooth) or 1) for s in smooth]
 last = len(weeks) - 1
 tops = [BASE - 7 * PITCH - h for h in lift]
 
@@ -68,6 +68,7 @@ for i, days in enumerate(weeks):
     seen = first.month
 stones = [i for i, _ in labels if i < last] + [last]
 JUMPING = (len(stones) - 1) * HOP
+SHADES_ON = min(7, len(stones) - 1) * HOP - 0.2  # he lands on the 8th month
 LOOP = JUMPING + REST
 TAKEOFF, LAND = 0.25, 0.8  # shares of one hop
 
@@ -120,8 +121,10 @@ text{{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sa
 .col{{animation:press {LOOP}s ease-out infinite}}
 @keyframes press{{0%{{transform:none}}{pct(.08)}{{transform:translateY(7px)}}{pct(.3)}{{transform:translateY(-2px)}}{pct(.45)},100%{{transform:none}}}}
 {STYLE}
-.shades{{opacity:0;animation:shades {LOOP}s ease-in infinite}}
-@keyframes shades{{0%,{pct(JUMPING + .4)}{{opacity:0;transform:translateY(-150px)}}{pct(JUMPING + .5)}{{opacity:1;transform:translateY(-150px)}}{pct(JUMPING + 1.1)},100%{{opacity:1;transform:none}}}}
+.shades{{animation:shades {LOOP}s ease-in infinite}}
+@keyframes shades{{0%,{pct(SHADES_ON - .05)}{{opacity:0;transform:translateY(-150px)}}{pct(SHADES_ON)}{{opacity:1;transform:translateY(-150px)}}{pct(SHADES_ON + .35)},100%{{opacity:1;transform:none}}}}
+.arm{{animation:raise {LOOP}s ease-out infinite}}
+@keyframes raise{{0%,{pct(JUMPING + .3)}{{opacity:0;transform:rotate(70deg)}}{pct(JUMPING + .35)}{{opacity:1;transform:rotate(70deg)}}{pct(JUMPING + .8)},100%{{opacity:1;transform:none}}}}
 @keyframes blink{{0%,95%,100%{{transform:none}}97.5%{{transform:scaleY(.1)}}}}
 @media (prefers-reduced-motion:reduce){{*{{animation:none!important}}}}
 """
@@ -129,6 +132,7 @@ text{{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sa
     for k, stone in enumerate(stones[1:]):
         for i in (stone - 1, stone, stone + 1):
             landed.setdefault(i, (k + LAND) * HOP)
+        landed[stone] = (k + LAND) * HOP
     cols = []
     for i, days in enumerate(weeks):
         x = LEFT + i * PITCH
@@ -143,7 +147,7 @@ text{{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sa
 <style>{css}</style>
 <filter id="o" x="-30%" y="-15%" width="160%" height="130%"><feMorphology in="SourceAlpha" operator="dilate" radius="4" result="d"/><feFlood flood-color="{t['outline']}"/><feComposite in2="d" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
 <text x="{LEFT}" y="28" font-size="27" font-weight="700" fill="{t['ink']}">Kan Kunnawat</text>
-<text x="{LEFT}" y="50" font-size="14" fill="{t['sub']}">{cal['totalContributions']:,} contributions in the last year</text>
+<text x="{LEFT + last * PITCH + CELL}" y="28" text-anchor="end" font-size="14" fill="{t['sub']}">{cal['totalContributions']:,} contributions in the last year</text>
 {''.join(cols)}{''.join(months)}
 <g class="path"><g class="squash"><g transform="{PLACE}" filter="url(#o)"><g stroke="#16181d" stroke-width="8" stroke-linejoin="round" stroke-linecap="round">{CHARACTER}</g></g></g></g>
 </svg>"""
