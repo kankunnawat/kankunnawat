@@ -24,8 +24,6 @@ CHARACTER = f"""
 <g class="bob">
 <path d="M122 370 C84 400 74 446 86 478 C92 494 110 500 132 500 H328 C350 500 368 494 374 478 C386 446 376 400 338 370Z" fill="{JACKET}"/>
 <path d="M124 412 C104 440 108 462 142 466 M336 412 C356 440 352 462 318 466 M206 415 V498" fill="none" stroke="{SEAM}" stroke-width="7"/>
-<g class="arm"><g class="wave"><path d="M322 452 C348 440 382 392 398 338 L452 354 C440 420 408 474 362 494Z" fill="{JACKET}"/>
-<path d="M400 338 C388 322 380 306 388 300 C396 296 404 304 410 312 C404 280 412 258 432 256 C456 254 470 276 468 304 C467 326 460 344 450 354Z" fill="{SKIN}"/><path d="M394 334 L456 353" fill="none" stroke="{SEAM}" stroke-width="7"/></g></g>
 <path d="M104 180 H322 V250 C336 238 358 248 356 270 L345 310 H115 C104 290 102 240 104 180Z" fill="{SKIN}"/>
 <g class="eyes"><ellipse cx="146" cy="251" rx="29" ry="40" fill="#fff"/><ellipse cx="247" cy="251" rx="31" ry="40" fill="#fff"/>
 <path d="M118 238 A29 40 0 0 1 174 238Z M217 238 A31 40 0 0 1 277 238Z" fill="{SKIN}"/>
@@ -46,8 +44,5 @@ STYLE = """
 @keyframes bob{from{transform:rotate(-2.5deg)}to{transform:rotate(2.5deg)}}
 .tail{transform-origin:290px 290px;animation:tail .5s ease-in-out infinite alternate}
 @keyframes tail{from{transform:rotate(-2deg)}to{transform:rotate(-15deg)}}
-.arm,.wave{transform-origin:350px 460px}
-.wave{animation:wave .45s ease-in-out infinite alternate}
-@keyframes wave{from{transform:rotate(18deg)}to{transform:rotate(46deg)}}
 .eyes{transform-origin:196px 255px;animation:blink 4s infinite}
 """

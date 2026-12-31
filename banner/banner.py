@@ -123,8 +123,6 @@ text{{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sa
 {STYLE}
 .shades{{animation:shades {LOOP}s ease-in infinite}}
 @keyframes shades{{0%,{pct(SHADES_ON - .05)}{{opacity:0;transform:translateY(-150px)}}{pct(SHADES_ON)}{{opacity:1;transform:translateY(-150px)}}{pct(SHADES_ON + .35)},100%{{opacity:1;transform:none}}}}
-.arm{{animation:raise {LOOP}s ease-out infinite}}
-@keyframes raise{{0%,{pct(JUMPING + .3)}{{opacity:0;transform:rotate(70deg)}}{pct(JUMPING + .35)}{{opacity:1;transform:rotate(70deg)}}{pct(JUMPING + .8)},100%{{opacity:1;transform:none}}}}
 @keyframes blink{{0%,95%,100%{{transform:none}}97.5%{{transform:scaleY(.1)}}}}
 @media (prefers-reduced-motion:reduce){{*{{animation:none!important}}}}
 """
