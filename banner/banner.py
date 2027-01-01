@@ -9,7 +9,7 @@ import os
 import pathlib
 import urllib.request
 
-from character import CHARACTER, PLACE, STYLE
+from character import CHARACTER, PLACE, SCARF, STYLE
 
 LOGIN = "kankunnawat"
 OUT = pathlib.Path(__file__).parent.parent
@@ -100,9 +100,33 @@ def timeline():
     return "".join(path), "".join(squash), "0%{transform:none}" + "".join(kick) + "100%{transform:none}"
 
 
+def confetti(colours):
+    """Contribution squares burst from today's column when he lands, then twice more."""
+    def at(seconds):
+        return f"{seconds / LOOP * 100:.2f}%"
+
+    frames = []
+    for start in (JUMPING - .15, JUMPING + 3.5, JUMPING + 7):
+        rest = "transform:none;animation-timing-function:cubic-bezier(.1,.7,.4,1)"
+        frames.append(
+            f"{at(start)}{{opacity:0;{rest}}}{at(start + .03)}{{opacity:1;{rest}}}"
+            f"{at(start + .7)}{{opacity:1;transform:translate(var(--x),var(--y)) rotate(160deg);animation-timing-function:ease-in}}"
+            f"{at(start + 2.3)}{{opacity:0;transform:translate(calc(var(--x)*1.25),30px) rotate(420deg)}}")
+    x, y = spot(last)
+    bits = []
+    for n in range(26):
+        angle, reach = math.radians(95 + n * 73 % 80), 62 + n * 37 % 60
+        dx = math.cos(angle) * reach * 1.5 if n % 5 else 6 + n  # every fifth goes right, inside the margin
+        dy = -min(58 + n * 7 % 27, math.sin(angle) * reach + 22)  # stays below the text
+        bits.append(f'<rect class="bit" style="--x:{dx:.0f}px;--y:{dy:.0f}px" x="{x - 4:.1f}" y="{y - 20:.1f}" '
+                    f'width="8" height="8" rx="2" fill="{colours[n % len(colours)]}"/>')
+    return "0%{opacity:0}" + "".join(frames) + "100%{opacity:0}", "".join(bits)
+
+
 def draw(theme):
     t = THEMES[theme]
     path, squash, kick = timeline()
+    burst, bits = confetti(t["ramp"][2:] + [SCARF])
     x, y = spot(last)
     run = f"{LOOP}s linear infinite"
 
@@ -123,6 +147,8 @@ text{{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sa
 {STYLE}
 .shades{{animation:shades {LOOP}s ease-in infinite}}
 @keyframes shades{{0%,{pct(SHADES_ON - .05)}{{opacity:0;transform:translateY(-150px)}}{pct(SHADES_ON)}{{opacity:1;transform:translateY(-150px)}}{pct(SHADES_ON + .35)},100%{{opacity:1;transform:none}}}}
+.bit{{opacity:0;transform-box:fill-box;transform-origin:center;animation:burst {run}}}
+@keyframes burst{{{burst}}}
 @keyframes blink{{0%,95%,100%{{transform:none}}97.5%{{transform:scaleY(.1)}}}}
 @media (prefers-reduced-motion:reduce){{*{{animation:none!important}}}}
 """
@@ -147,7 +173,7 @@ text{{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sa
 <text x="{LEFT}" y="28" font-size="27" font-weight="700" fill="{t['ink']}">Kan Kunnawat</text>
 <text x="{LEFT + last * PITCH + CELL}" y="28" text-anchor="end" font-size="14" fill="{t['sub']}">{cal['totalContributions']:,} contributions in the last year</text>
 {''.join(cols)}{''.join(months)}
-<g class="path"><g class="squash"><g transform="{PLACE}" filter="url(#o)"><g stroke="#16181d" stroke-width="8" stroke-linejoin="round" stroke-linecap="round">{CHARACTER}</g></g></g></g>
+{bits}<g class="path"><g class="squash"><g transform="{PLACE}" filter="url(#o)"><g stroke="#16181d" stroke-width="8" stroke-linejoin="round" stroke-linecap="round">{CHARACTER}</g></g></g></g>
 </svg>"""
 
 
